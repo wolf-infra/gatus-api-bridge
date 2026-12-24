@@ -64,7 +64,9 @@ func readYAML(t *testing.T, path string) map[string]any {
 // unknown endpoint fields and unknown alert fields.
 func TestWritesPreserveHandWrittenConfig(t *testing.T) {
 	writes := map[string]func(m *Manager) (bool, error){
-		"add":    func(m *Manager) (bool, error) { return m.AddEndpoint(Endpoint{Name: "new", Group: "g", URL: "https://new"}) },
+		"add": func(m *Manager) (bool, error) {
+			return m.AddEndpoint(Endpoint{Name: "new", Group: "g", URL: "https://new"})
+		},
 		"delete": func(m *Manager) (bool, error) { return m.DeleteEndpoint("gone", "g") },
 	}
 	for name, write := range writes {
