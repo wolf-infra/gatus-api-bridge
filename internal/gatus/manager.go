@@ -66,11 +66,13 @@ func (m *Manager) AddEndpoint(newEp Endpoint) (bool, error) {
 
 	var cfg Config
 	data, err := os.ReadFile(m.configPath)
-	if err == nil {
-		if err := yaml.Unmarshal(data, &cfg); err != nil {
-			// We log a warning instead of failing, because we might just want to overwrite a broken file
-			m.logger.Warn("Failed to unmarshal existing config file", slog.Any("error", err))
-		}
+	if err != nil && !os.IsNotExist(err) {
+		return false, fmt.Errorf("failed to read config: %w", err)
+	}
+	// Never overwrite a file we can't parse: it may hold hand-written config.
+	if err := yaml.Unmarshal(data, &cfg); err != nil {
+		m.logger.Error("Failed to parse YAML", slog.Any("error", err))
+		return false, fmt.Errorf("failed to parse yaml: %w", err)
 	}
 
 	for _, ep := range cfg.Endpoints {
