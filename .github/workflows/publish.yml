@@ -11,4 +11,10 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: wolf-infra/.github/.github/workflows/docker-publish.yml@main
+    uses: studiodrave/.github/.github/workflows/docker-publish.yml@main
+    with:
+      platforms: linux/amd64,linux/arm64
+      # The pre-move path keeps getting every tag until the next major, so existing pulls keep updating.
+      extra_images: ghcr.io/wolf-infra/gatus-api-bridge
+    secrets:
+      registry_token: ${{ secrets.GHCR_LEGACY_TOKEN }}
